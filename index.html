@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Responsive To-Do List App</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #0b0f19;
+            color: #f1f5f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .todo-container {
+            background-color: #111827;
+            width: 100%;
+            max-width: 480px;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(234, 179, 8, 0.1);
+            border: 2px solid #1f2937;
+        }
+
+        header h1 {
+            color: #eab308; /* Gold Accent */
+            font-size: 2rem;
+            text-align: center;
+            margin-bottom: 25px;
+            text-shadow: 0 0 10px rgba(234, 179, 8, 0.2);
+        }
+
+        .input-section {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        #task-input {
+            flex: 1;
+            background-color: #1f2937;
+            border: 1px solid #374151;
+            padding: 14px;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 1rem;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        #task-input:focus {
+            border-color: #eab308;
+        }
+
+        #add-btn {
+            background: linear-gradient(135deg, #eab308, #ca8a04);
+            color: #000;
+            border: none;
+            padding: 0 20px;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        #add-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 15px rgba(234, 179, 8, 0.4);
+        }
+
+        /* Task List Section */
+        .task-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-height: 320px;
+            overflow-y: auto;
+        }
+
+        .task-item {
+            background-color: #1f2937;
+            padding: 15px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid #374151;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .task-text {
+            font-size: 1.05rem;
+            cursor: pointer;
+            user-select: none;
+            flex: 1;
+            margin-right: 10px;
+            transition: 0.2s;
+        }
+
+        /* When task is clicked/completed */
+        .completed .task-text {
+            text-decoration: line-through;
+            color: #6b7280;
+        }
+
+        .completed {
+            border-color: #059669;
+            background-color: rgba(5, 150, 105, 0.1);
+        }
+
+        .delete-btn {
+            background-color: transparent;
+            color: #ef4444;
+            border: 1px solid #ef4444;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .delete-btn:hover {
+            background-color: #ef4444;
+            color: #fff;
+        }
+
+        /* Placeholder message when list is empty */
+        .empty-msg {
+            text-align: center;
+            color: #6b7280;
+            font-style: italic;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="todo-container">
+        <header>
+            <h1>My Task Planner 📝</h1>
+        </header>
+
+        <div class="input-section">
+            <input type="text" id="task-input" placeholder="Enter a new task here..." maxlength="40">
+            <button id="add-btn" onclick="addTask()">Add</button>
+        </div>
+
+        <ul class="task-list" id="task-container">
+            <p class="empty-msg" id="empty-message">No tasks added yet!</p>
+        </ul>
+    </div>
+
+    <script>
+        const taskInput = document.getElementById('task-input');
+        const taskContainer = document.getElementById('task-container');
+        const emptyMessage = document.getElementById('empty-message');
+
+        // Trigger Add button on pressing Enter key
+        taskInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                addTask();
+            }
+        });
+
+        function addTask() {
+            const taskValue = taskInput.value.trim();
+
+            if (taskValue === "") {
+                alert("Please enter a valid task, buddy!");
+                return;
+            }
+
+            // Hide empty message if tasks exist
+            emptyMessage.style.display = 'none';
+
+            // Create Elements
+            const li = document.createElement('li');
+            li.classList.add('task-item');
+
+            const span = document.createElement('span');
+            span.classList.add('task-text');
+            span.innerText = taskValue;
+            
+            // Toggle complete state on click
+            span.onclick = function() {
+                li.classList.toggle('completed');
+            };
+
+            const deleteBtn = document.createElement('button');
+            deleteBtn.classList.add('delete-btn');
+            deleteBtn.innerText = 'Delete';
+            
+            // Delete function
+            deleteBtn.onclick = function() {
+                li.remove();
+                // Show empty message again if no tasks left
+                if (taskContainer.querySelectorAll('.task-item').length === 0) {
+                    emptyMessage.style.display = 'block';
+                }
+            };
+
+            // Append together
+            li.appendChild(span);
+            li.appendChild(deleteBtn);
+            taskContainer.appendChild(li);
+
+            // Clear input box
+            taskInput.value = "";
+        }
+    </script>
+
+</body>
+</html>
